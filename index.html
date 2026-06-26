@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d0f">
+<title>Расчёт доплаты — ООО ОП НИИ ПКД</title>
+<style>
+  :root{
+    --bg:#0d0d0f; --bg2:#141417; --card:#16161a; --card2:#1c1c21;
+    --ink:#f2f2f4; --muted:#8d8d96; --line:#2a2a30;
+    --accent:#ef8a26; --accent-soft:rgba(239,138,38,.14);
+    --green:#37c871; --green-soft:rgba(55,200,113,.13); --green-line:rgba(55,200,113,.35);
+    --red:#ff6b5e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(140% 60% at 50% 0%,#1a1a1f 0%,var(--bg) 60%);
+    color:var(--ink);line-height:1.5;padding:18px 14px 40px;min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto}
+  .head{text-align:center;padding:14px 4px 22px}
+  .head h1{font-size:27px;line-height:1.12;margin:0;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+  .head h1 .o{color:var(--accent)}
+  .head p{color:var(--muted);font-size:13px;margin:12px 4px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px;margin-bottom:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);
+    margin:0 0 16px;font-weight:700}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+  .unit{color:var(--accent);margin-left:5px;font-weight:600}
+  input[type=number]{width:100%;padding:14px 14px;font-size:17px;font-weight:600;
+    border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);
+    -moz-appearance:textfield}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus{outline:none;border-color:var(--accent);background:#1a1a1d}
+  .toggle{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .toggle button{width:100%;padding:14px 16px;border:1px solid var(--line);background:var(--card2);
+    border-radius:14px;cursor:pointer;text-align:left;transition:.15s;color:var(--ink)}
+  .toggle button .t{font-weight:700;display:block;font-size:15px}
+  .toggle button .d{font-size:12px;color:var(--muted);margin-top:3px;display:block}
+  .toggle button.active{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .toggle button.active .t{color:var(--accent)}
+  .calc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:13px 0;border-bottom:1px solid var(--line)}
+  .calc:last-child{border-bottom:none;padding-bottom:0}
+  .calc:first-child{padding-top:0}
+  .calc .lbl{font-size:13.5px}
+  .calc .formula{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:4px;word-break:break-word}
+  .calc .val{font-size:16px;font-weight:700;white-space:nowrap;color:var(--accent)}
+  .result{background:var(--green-soft);border:1px solid var(--green-line);border-radius:16px;padding:20px 18px}
+  .result .cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .result .big{font-size:38px;font-weight:800;color:var(--green);line-height:1.05}
+  .result .big.zero{color:var(--muted)}
+  .result .meta{display:flex;gap:14px;margin-top:18px}
+  .result .meta div{flex:1;background:rgba(0,0,0,.25);border-radius:12px;padding:11px 12px;font-size:11.5px;color:var(--muted)}
+  .result .meta b{display:block;font-size:17px;color:var(--ink);font-weight:700;margin-top:4px}
+  .rformula{font-size:12px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
+    margin-top:16px;padding-top:14px;border-top:1px solid var(--green-line);word-break:break-word;line-height:1.6}
+  .note{font-size:12.5px;color:var(--red);margin-top:12px}
+  .hide{display:none}
+  table.data{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.data td{padding:10px 0;border-bottom:1px solid var(--line)}
+  table.data td:last-child{text-align:right;font-weight:700;color:var(--ink);white-space:nowrap;padding-left:10px}
+  table.data tr:last-child td{border-bottom:none;padding-bottom:0}
+  table.data tr:first-child td{padding-top:0}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Расчёт <span class="o">доплаты</span><br>за подвесной потолок</h1>
+    <p>Поставщик — ООО ОП НИИ ПКД. Потолок под фермами (458,43 м²) в допсоглашении учтён по ставке обычного потолка, но фактически стоит дороже. Считаем доплату как разницу между фактом и заложенной суммой.</p>
+  </div>
+
+  <div class="card">
+    <h2>Исходные данные договора</h2>
+    <div class="field"><label>Изначальная площадь по договору, S₀<span class="unit">м²</span></label>
+      <input type="number" inputmode="decimal" id="S0" value="774.2" step="0.01"></div>
+    <div class="field"><label>Изначальная стоимость, C₀<span class="unit">₽</span></label>
+      <input type="number" inputmode="decimal" id="C0" value="42707.96" step="0.01"></div>
+    <div class="field"><label>Суммарная площадь по изменению, S_сум<span class="unit">м²</span></label>
+      <input type="number" inputmode="decimal" id="Stot" value="1335.41" step="0.01"></div>
+    <div class="field"><label>Площадь потолка под фермами, S_ферм<span class="unit">м²</span></label>
+      <input type="number" inputmode="decimal" id="Sf" value="458.43" step="0.01"></div>
+  </div>
+
+  <div class="card">
+    <h2>Данные поставщика</h2>
+    <div class="toggle">
+      <button id="btn1" class="active" onclick="setMode(1)">
+        <span class="t">Вариант 1 — цена за 1 м²</span>
+        <span class="d">Поставщик дал стоимость 1 м² потолка под фермами</span>
+      </button>
+      <button id="btn2" onclick="setMode(2)">
+        <span class="t">Вариант 2 — общая стоимость</span>
+        <span class="d">Поставщик дал общую стоимость потолка 458,43 м²</span>
+      </button>
+    </div>
+    <div id="in1" class="field">
+      <label>Фактическая цена 1 м² потолка под фермами, p₁<span class="unit">₽/м²</span></label>
+      <input type="number" inputmode="decimal" id="p1" value="120" step="0.01">
+    </div>
+    <div id="in2" class="field hide">
+      <label>Фактическая общая стоимость потолка под фермами, C₁<span class="unit">₽</span></label>
+      <input type="number" inputmode="decimal" id="C1" value="55000" step="0.01">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Промежуточные расчёты</h2>
+    <div class="calc">
+      <div><div class="lbl">Цена 1 м² изначального договора, p₀</div>
+        <div class="formula" id="f_p0">42 707,96 ₽ / 774,20 м²</div></div>
+      <div class="val" id="v_p0">55,16 ₽/м²</div>
+    </div>
+    <div class="calc">
+      <div><div class="lbl">Заложено за потолок под фермами, C_доп</div>
+        <div class="formula" id="f_cdop">55,16 ₽/м² × 458,43 м²</div></div>
+      <div class="val" id="v_cdop">25 288,83 ₽</div>
+    </div>
+    <div class="calc">
+      <div><div class="lbl">Фактическая стоимость потолка, C_факт</div>
+        <div class="formula" id="f_cfact">120,00 ₽/м² × 458,43 м²</div></div>
+      <div class="val" id="v_cfact">55 011,60 ₽</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Итог</h2>
+    <div class="result">
+      <div class="cap">Размер доплаты поставщику</div>
+      <div class="big" id="v_dopl">29 722,77 ₽</div>
+      <div class="meta">
+        <div>Доплата за 1 м²<b id="v_dopl_m2">64,84 ₽/м²</b></div>
+        <div>Удорожание<b id="v_pct">117,5 %</b></div>
+      </div>
+      <div class="rformula" id="f_dopl">Доплата = (p₁ − p₀) × S_ферм = (120,00 − 55,16) × 458,43 = 29 722,77 ₽</div>
+    </div>
+    <div class="note" id="warn"></div>
+  </div>
+
+  <div class="card">
+    <h2>Справка по площадям</h2>
+    <table class="data">
+      <tr><td>Изначальная площадь потолков, S₀</td><td id="t_s0">774,20 м²</td></tr>
+      <tr><td>Суммарная площадь по изменению, S_сум</td><td id="t_stot">1 335,41 м²</td></tr>
+      <tr><td>Прирост площади всего</td><td id="t_delta">561,21 м²</td></tr>
+      <tr><td>в т.ч. потолок под фермами</td><td id="t_sf">458,43 м²</td></tr>
+      <tr><td>в т.ч. прочий обычный потолок</td><td id="t_other">102,78 м²</td></tr>
+    </table>
+    <div class="hint">Доплата зависит только от p₀ и площади под фермами (458,43 м²); прочий прирост приведён справочно.</div>
+  </div>
+</div>
+
+<script>
+let mode = 1;
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const rub = v => v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₽';
+const m2  = v => v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' м²';
+const n2  = v => v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function setMode(m){
+  mode = m;
+  $('btn1').classList.toggle('active', m===1);
+  $('btn2').classList.toggle('active', m===2);
+  $('in1').classList.toggle('hide', m!==1);
+  $('in2').classList.toggle('hide', m!==2);
+  calc();
+}
+
+function calc(){
+  const S0=num('S0'), C0=num('C0'), Sf=num('Sf'), Stot=num('Stot');
+  const p0 = S0 ? C0/S0 : 0;
+  const Cdop = p0*Sf;
+
+  $('f_p0').textContent = `${n2(C0)} ₽ / ${n2(S0)} м²`;
+  $('v_p0').textContent = rub(p0) + '/м²';
+  $('f_cdop').textContent = `${n2(p0)} ₽/м² × ${n2(Sf)} м²`;
+  $('v_cdop').textContent = rub(Cdop);
+
+  let Cfact, dopl, rformula, cfactFormula;
+  if(mode===1){
+    const p1=num('p1');
+    Cfact = p1*Sf;
+    dopl  = (p1-p0)*Sf;
+    cfactFormula = `${n2(p1)} ₽/м² × ${n2(Sf)} м²`;
+    rformula = `Доплата = (p₁ − p₀) × S_ферм = (${n2(p1)} − ${n2(p0)}) × ${n2(Sf)} = ${rub(dopl)}`;
+  } else {
+    const C1=num('C1');
+    Cfact = C1;
+    dopl  = C1 - Cdop;
+    cfactFormula = `задано поставщиком`;
+    rformula = `Доплата = C₁ − p₀ × S_ферм = ${n2(C1)} − ${n2(Cdop)} = ${rub(dopl)}`;
+  }
+
+  $('f_cfact').textContent = cfactFormula;
+  $('v_cfact').textContent = rub(Cfact);
+
+  const big=$('v_dopl');
+  big.textContent = rub(dopl);
+  big.classList.toggle('zero', Math.abs(dopl)<0.005);
+  $('v_dopl_m2').textContent = Sf ? rub(dopl/Sf)+'/м²' : '—';
+  $('v_pct').textContent = Cdop ? (dopl/Cdop*100).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+' %' : '—';
+  $('f_dopl').textContent = rformula;
+
+  $('warn').textContent = dopl<0
+    ? '⚠ Доплата отрицательна: фактическая стоимость ниже заложенной — доплата не требуется (возможен пересмотр в обратную сторону).'
+    : '';
+
+  const delta=Stot-S0, other=delta-Sf;
+  $('t_s0').textContent=m2(S0);
+  $('t_stot').textContent=m2(Stot);
+  $('t_delta').textContent=m2(delta);
+  $('t_sf').textContent=m2(Sf);
+  $('t_other').textContent=m2(other);
+}
+
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
